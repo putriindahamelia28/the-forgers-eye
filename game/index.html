@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Forger's Eye — spot the forged details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="museum">
+  <header id="hud">
+    <div id="brand">
+      <h1>The Forger&rsquo;s Eye</h1>
+      <p id="instruction">Click every detail the forger changed.</p>
+    </div>
+    <div id="counterBox" aria-label="Differences remaining">
+      <span id="counter">5 left</span>
+      <span id="foundLabel">0 of 5 forged details found</span>
+    </div>
+    <div id="meterBox">
+      <label for="meter">Authenticity</label>
+      <div id="meterTrack"><div id="meter"></div></div>
+      <span id="meterPct">0%</span>
+    </div>
+    <div id="stats">
+      <span id="paintingLabel">Painting No. 1 · Night Market</span>
+      <span id="scoreLabel">Score 0</span>
+      <span id="timerLabel">0:00</span>
+    </div>
+  </header>
+
+  <section id="panels">
+    <figure class="frame">
+      <canvas id="panelLeft" width="560" height="420" tabindex="0"
+        aria-label="Original painting. Use arrow keys to move the crosshair, Enter to mark a forged detail."></canvas>
+      <figcaption>ORIGINAL</figcaption>
+    </figure>
+    <figure class="frame">
+      <canvas id="panelRight" width="560" height="420" tabindex="0"
+        aria-label="Suspect painting. Use arrow keys to move the crosshair, Enter to mark a forged detail."></canvas>
+      <figcaption>SUSPECT</figcaption>
+    </figure>
+  </section>
+
+  <nav id="toolbar" aria-label="Game tools and modes">
+    <button id="hintBtn" type="button">&#128269; Hint <small>-40</small></button>
+    <button id="zoomBtn" type="button" aria-pressed="false">&#128270; Zoom lens</button>
+    <button id="galleryBtn" type="button">&#128444; Gallery</button>
+    <button id="timedBtn" type="button">&#9201; Auction Rush</button>
+    <button id="zenBtn" type="button">&#128330; Zen room</button>
+    <button id="dailyBtn" type="button">&#128197; Daily painting</button>
+    <button id="muteBtn" type="button" aria-pressed="false">&#128266; Sound</button>
+  </nav>
+  <p id="keys">Mouse: click either painting &middot; Arrows/WASD: crosshair &middot; Enter: mark &middot; H: hint &middot; Z: zoom</p>
+  <div id="live" class="sr" aria-live="polite"></div>
+
+  <section id="gallery" hidden aria-label="The gallery wall">
+    <h2>The Gallery — 12 paintings, 5 to 12 forged details</h2>
+    <div id="galleryGrid"></div>
+    <p id="galleryModes">Campaign &middot; Auction Rush (timed) &middot; Zen room &middot; Daily painting</p>
+    <button id="galleryClose" type="button">Back to the painting</button>
+  </section>
+
+  <section id="appraisal" hidden aria-label="Appraisal verdict">
+    <h2 id="verdict">VERDICT: FORGERY EXPOSED</h2>
+    <p id="stars" aria-label="Stars earned">&#9733;&#9733;&#9733;</p>
+    <p id="appraisalStats"></p>
+    <div id="appraisalArt" aria-hidden="true"></div>
+    <button id="nextBtn" type="button">Next painting &#8594;</button>
+    <button id="appraisalGalleryBtn" type="button">Gallery wall</button>
+  </section>
+</main>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* The Forger's Eye — museum wall, gilded frames, readable HUD */
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: #f3e9d2;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: radial-gradient(1200px 700px at 50% -10%, #4a3a5e 0%, #2a2138 55%, #1b1526 100%);
+}
+#museum { max-width: 1240px; margin: 0 auto; padding: 10px 16px 14px; }
+#hud { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+#brand h1 { margin: 0; font-size: 34px; letter-spacing: .5px; color: #ffd98a; text-shadow: 0 2px 0 #6b4a12; }
+#instruction { margin: 2px 0 0; font-size: 18px; font-style: italic; color: #fff6df; }
+#counterBox { text-align: center; background: #171126; border: 2px solid #c9a24b; border-radius: 12px; padding: 4px 18px 6px; }
+#counter { display: block; font-size: 34px; font-weight: bold; color: #ffe9a8; line-height: 1.05; }
+#foundLabel { font-size: 13px; color: #d8c9a3; }
+#meterBox { min-width: 210px; }
+#meterBox label { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #e8d9b0; }
+#meterTrack { height: 16px; border: 2px solid #c9a24b; border-radius: 9px; background: #171126; overflow: hidden; margin: 3px 0; }
+#meter { height: 100%; width: 0%; background: linear-gradient(90deg, #b03a2e, #e67e22, #f1c40f, #2ecc71); transition: width .45s ease; }
+#meterPct { font-size: 16px; font-weight: bold; color: #ffe9a8; }
+#stats { display: flex; flex-direction: column; font-size: 16px; color: #f3e9d2; margin-left: auto; text-align: right; }
+#paintingLabel { font-weight: bold; color: #ffd98a; }
+#panels { display: flex; gap: 18px; justify-content: center; margin-top: 10px; }
+.frame {
+  margin: 0; padding: 10px 10px 4px; border-radius: 6px;
+  background: linear-gradient(145deg, #8a6420, #d9b45c 30%, #7a5518 55%, #e8c877 80%, #8a6420);
+  box-shadow: 0 14px 34px rgba(0,0,0,.55), inset 0 0 0 3px #5e430f;
+}
+.frame canvas { display: block; width: min(560px, 44vw); height: auto; background: #222; cursor: crosshair; }
+.frame figcaption { text-align: center; font-size: 15px; letter-spacing: 4px; color: #3a2a08; font-weight: bold; padding: 3px 0 2px; }
+canvas:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #b03a2e; }
+#toolbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+#toolbar button, #gallery button, #appraisal button {
+  font: inherit; font-size: 17px; font-weight: bold; cursor: pointer;
+  color: #2a1e05; background: linear-gradient(#ffe9a8, #e8c877);
+  border: 2px solid #8a6420; border-radius: 10px; padding: 8px 16px;
+}
+#toolbar button:hover, #gallery button:hover, #appraisal button:hover { filter: brightness(1.08); }
+#toolbar button[aria-pressed="true"] { background: linear-gradient(#a8e6ff, #5fb8d9); border-color: #1c5a73; }
+#hintBtn.pulse { animation: hintPulse 1s ease-in-out 3; }
+@keyframes hintPulse { 50% { transform: scale(1.12); } }
+#keys { text-align: center; color: #cbbd97; font-size: 14px; margin: 8px 0 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#gallery, #appraisal {
+  position: fixed; inset: 0; z-index: 5; overflow: auto; text-align: center;
+  background: radial-gradient(1000px 650px at 50% 0%, #4a3a5e, #1b1526 75%); padding: 22px;
+}
+#gallery h2, #appraisal h2 { color: #ffd98a; font-size: 32px; margin: 6px 0 16px; }
+#galleryGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 13px; max-width: 1180px; margin: 0 auto; }
+#gallery .galleryCard {
+  font: inherit; color: #f3e9d2; background: #2a2138; border: 4px solid #c9a24b;
+  border-radius: 6px; padding: 8px; cursor: pointer;
+}
+#appraisalArt canvas {
+  width: min(400px, 80vw); height: auto; border: 10px solid #c9a24b;
+  border-radius: 6px; box-shadow: 0 14px 34px rgba(0,0,0,.55);
+}
+.galleryCard canvas { width: 100%; height: auto; display: block; }
+.galleryCard .gName { display: block; font-size: 13.5px; font-weight: bold; margin-top: 5px; line-height: 1.25; }
+.galleryCard .gStars { display: block; font-size: 19px; color: #ffd94d; letter-spacing: 3px; }
+.galleryCard.locked { opacity: .55; cursor: default; }
+#galleryModes { font-size: 18px; color: #ffe9a8; }
+#verdict { letter-spacing: 1px; }
+#stars { font-size: 46px; color: #ffd94d; margin: 2px 0; text-shadow: 0 3px 0 #8a6420; }
+#appraisalStats { font-size: 21px; line-height: 1.55; }
+#appraisal button { margin: 6px; font-size: 19px; }
+@media (prefers-reduced-motion: reduce) {
+  #meter { transition: none; }
+  #hintBtn.pulse { animation: none; }
+}
+@media (max-width: 760px) {
+  #panels { flex-direction: column; align-items: center; }
+  .frame canvas { width: 92vw; }
+  #galleryGrid { grid-template-columns: repeat(2, 1fr); }
+}
