@@ -15,6 +15,13 @@ function scatterFlowers(rng, add, n, yLo = 352) {
 function scatterBirds(rng, add, n) {
   for (let i = 0; i < n; i++) add('bird', range(rng, 50, 510), range(rng, 55, 165), range(rng, 20, 30), { flip: rng() < 0.5, layer: 2 });
 }
+// Set dressing (crates, jars, bushes, rocks): never forged, it only
+// makes the painting feel inhabited so real details can hide fairly.
+function scatterDecor(rng, add, kinds, n, yLo = 356, yHi = 402) {
+  for (let i = 0; i < n; i++)
+    add(kinds[i % kinds.length], range(rng, 28, 532), range(rng, yLo, yHi),
+      range(rng, 22, 36), { c: intRange(rng, 0, 4), layer: 4 });
+}
 
 export const THEMES = [
   {
@@ -36,6 +43,8 @@ export const THEMES = [
       add('barrel', 408, 380, 34, { layer: 5 });
       for (let i = 0; i < 6; i++) add('lantern', range(rng, 35, 525), range(rng, 330, 392), range(rng, 20, 27), { c: intRange(rng, 0, 4), layer: 5 });
       scatterFlowers(rng, add, 7, 386);
+      scatterDecor(rng, add, ['crate', 'jar', 'crate', 'jar'], 6);
+      add('bunting', 282, 66, 300, { layer: 2 });
     },
   },
   {
@@ -56,6 +65,7 @@ export const THEMES = [
       add('barrel', 96, 390, 32, { layer: 5 });
       add('cat', 252, 392, 40, { c: 4, layer: 5 });
       for (let i = 0; i < 5; i++) add('lantern', range(rng, 40, 520), range(rng, 292, 318), range(rng, 20, 27), { c: intRange(rng, 0, 4), layer: 4 });
+      scatterDecor(rng, add, ['crate', 'rock', 'jar'], 5, 386, 406);
     },
   },
   {
@@ -74,6 +84,7 @@ export const THEMES = [
       add('bench', 128, 388, 66, { layer: 5 });
       add('sign', 492, 362, 40, { v: intRange(rng, 2, 9), layer: 5 });
       scatterFlowers(rng, add, 12);
+      scatterDecor(rng, add, ['bush', 'rock', 'bush', 'crate'], 6);
     },
   },
   {
@@ -93,6 +104,7 @@ export const THEMES = [
       add('lamp', 34, 322, 96, { layer: 4 });
       add('lamp', 528, 322, 96, { layer: 4 });
       scatterFlowers(rng, add, 14);
+      scatterDecor(rng, add, ['bush', 'bush', 'rock'], 6, 368, 406);
     },
   },
   {
@@ -111,6 +123,7 @@ export const THEMES = [
       add('sign', 306, 330, 42, { v: intRange(rng, 3, 9), layer: 5 });
       add('cat', 512, 396, 38, { c: 3, layer: 5 });
       for (let i = 0; i < 6; i++) add('lantern', range(rng, 40, 520), range(rng, 150, 205), range(rng, 20, 28), { c: intRange(rng, 0, 4), layer: 2 });
+      scatterDecor(rng, add, ['crate', 'jar', 'bush'], 5, 382, 406);
     },
   },
   {
@@ -129,6 +142,7 @@ export const THEMES = [
       add('sign', 452, 386, 40, { v: intRange(rng, 2, 9), layer: 5 });
       for (let i = 0; i < 6; i++) add('lantern', range(rng, 40, 520), range(rng, 352, 398), range(rng, 20, 28), { c: intRange(rng, 0, 4), layer: 5 });
       scatterFlowers(rng, add, 6, 392);
+      scatterDecor(rng, add, ['jar', 'rock', 'jar', 'crate'], 6, 380, 406);
     },
   },
 ];

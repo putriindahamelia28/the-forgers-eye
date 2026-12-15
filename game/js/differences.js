@@ -34,9 +34,34 @@ function forge(obj, type, rng) {
   return f;
 }
 
+// Human name for a forgery, shown in the found-toast and the
+// appraisal list so every detail reads as a story beat.
+const KIND_NAME = {
+  lantern: 'lantern', stall: 'market stall', tent: 'tent', lighthouse: 'lighthouse',
+  bunting: 'bunting', umbrella: 'umbrella', sign: 'price sign', clock: 'clock tower',
+  house: 'house', cat: 'cat', dog: 'dog', camel: 'camel', boat: 'boat',
+  barrel: 'barrel', bench: 'bench', cloud: 'cloud', moon: 'moon', sun: 'sun',
+  tree: 'tree', palm: 'palm', balloon: 'balloon', star: 'star', bird: 'bird',
+  flower: 'flower', lamp: 'street lamp', fountain: 'fountain',
+};
+export function diffLabel(diff) {
+  const name = KIND_NAME[diff.kind] || diff.kind;
+  switch (diff.type) {
+    case 'vanish': return `The ${name} vanished`;
+    case 'appear': return `An extra ${name} appeared`;
+    case 'recolor': return `The ${name} changed colour and pattern`;
+    case 'resize': return `The ${name} grew or shrank`;
+    case 'flip': return `The ${name} faces the other way`;
+    case 'shift': return `The ${name} moved`;
+    case 'number': return `The ${name} shows a different number`;
+    default: return `The ${name} was forged`;
+  }
+}
+
 export function chooseDifferences(scene, count) {
   const rng = rngStream(scene.seed, 991);
-  const candidates = scene.objects.filter((o) => FORGEABLE[o.kind] && o.s >= 20);
+  // fair hiding places only: nothing microscopic (s >= 24 on a 560px panel)
+  const candidates = scene.objects.filter((o) => FORGEABLE[o.kind] && o.s >= 24);
   // seeded shuffle
   for (let i = candidates.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -45,7 +70,8 @@ export function chooseDifferences(scene, count) {
   const diffs = [];
   const sectors = new Map();
   const usedTypes = [];
-  const tryAdd = (obj, minDist, sectorCap) => {
+  const tryAdd = (obj, minDist, sectorCap, kindCap = 1) => {
+    if (diffs.filter((d) => d.kind === obj.kind).length >= kindCap) return false;
     const sector = `${Math.min(2, obj.x / 187 | 0)}:${Math.min(1, obj.y / 210 | 0)}`;
     if ((sectors.get(sector) || 0) >= sectorCap) return false;
     if (diffs.some((d) => Math.hypot(d.x - obj.x, d.y - obj.y) < minDist)) return false;
@@ -61,10 +87,17 @@ export function chooseDifferences(scene, count) {
     usedTypes.push(type);
     return true;
   };
-  for (const obj of candidates) { if (diffs.length >= count - 1) break; tryAdd(obj, 98, 2); }
+  // first two details are big and welcoming (found in under 30s),
+  // the rest hide at full density
+  const bigFirst = [...candidates].sort((a, b) => b.s - a.s);
+  for (const obj of bigFirst) {
+    if (diffs.length >= Math.min(2, count - 1)) break;
+    if (obj.s >= 44) tryAdd(obj, 120, 2);
+  }
+  for (const obj of candidates) { if (diffs.length >= count - 1) break; if (!diffs.some((d) => d.id === obj.id)) tryAdd(obj, 98, 2); }
   for (const obj of candidates) {
     if (diffs.length >= count - 1) break;
-    if (!diffs.some((d) => d.id === obj.id)) tryAdd(obj, 64, 3);
+    if (!diffs.some((d) => d.id === obj.id)) tryAdd(obj, 64, 3, 2);
   }
   // one detail the forger ADDED that was never in the original
   if (diffs.length < count) {

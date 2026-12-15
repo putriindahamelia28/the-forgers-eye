@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Forger's Eye — spot the forged details</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,19 +16,23 @@
     </div>
     <div id="counterBox" aria-label="Differences remaining">
       <span id="counter">5 left</span>
+      <span id="dots" aria-hidden="true"></span>
       <span id="foundLabel">0 of 5 forged details found</span>
     </div>
     <div id="meterBox">
       <label for="meter">Authenticity</label>
       <div id="meterTrack"><div id="meter"></div></div>
       <span id="meterPct">0%</span>
+      <span id="streakChip" hidden></span>
     </div>
     <div id="stats">
       <span id="paintingLabel">Painting No. 1 · Night Market</span>
       <span id="scoreLabel">Score 0</span>
-      <span id="timerLabel">0:00</span>
+      <span id="timerLabel">Time 0:00</span>
     </div>
   </header>
+
+  <div id="toast" role="status" hidden></div>
 
   <section id="panels">
     <figure class="frame">
@@ -43,31 +48,43 @@
   </section>
 
   <nav id="toolbar" aria-label="Game tools and modes">
-    <button id="hintBtn" type="button">&#128269; Hint <small>-40</small></button>
-    <button id="zoomBtn" type="button" aria-pressed="false">&#128270; Zoom lens</button>
-    <button id="galleryBtn" type="button">&#128444; Gallery</button>
-    <button id="timedBtn" type="button">&#9201; Auction Rush</button>
-    <button id="zenBtn" type="button">&#128330; Zen room</button>
-    <button id="dailyBtn" type="button">&#128197; Daily painting</button>
-    <button id="muteBtn" type="button" aria-pressed="false">&#128266; Sound</button>
+    <button id="hintBtn" type="button" class="primary">Hint magnifier <small>-40</small></button>
+    <button id="zoomBtn" type="button" aria-pressed="false">Zoom lens 2&times;</button>
+    <button id="galleryBtn" type="button">Gallery wall</button>
+    <button id="timedBtn" type="button">Auction Rush <small>timed</small></button>
+    <button id="zenBtn" type="button">Zen room</button>
+    <button id="dailyBtn" type="button">Daily painting</button>
+    <button id="muteBtn" type="button" aria-pressed="false">Sound on</button>
   </nav>
   <p id="keys">Mouse: click either painting &middot; Arrows/WASD: crosshair &middot; Enter: mark &middot; H: hint &middot; Z: zoom</p>
   <div id="live" class="sr" aria-live="polite"></div>
 
   <section id="gallery" hidden aria-label="The gallery wall">
     <h2>The Gallery — 12 paintings, 5 to 12 forged details</h2>
+    <p id="galleryProgress"></p>
     <div id="galleryGrid"></div>
-    <p id="galleryModes">Campaign &middot; Auction Rush (timed) &middot; Zen room &middot; Daily painting</p>
+    <nav id="galleryModes" aria-label="Modes">
+      <button type="button" data-mode="campaign">Campaign</button>
+      <button type="button" data-mode="timed">Auction Rush (timed)</button>
+      <button type="button" data-mode="zen">Zen room</button>
+      <button type="button" data-mode="daily">Daily painting</button>
+    </nav>
     <button id="galleryClose" type="button">Back to the painting</button>
   </section>
 
   <section id="appraisal" hidden aria-label="Appraisal verdict">
     <h2 id="verdict">VERDICT: FORGERY EXPOSED</h2>
     <p id="stars" aria-label="Stars earned">&#9733;&#9733;&#9733;</p>
-    <p id="appraisalStats"></p>
-    <div id="appraisalArt" aria-hidden="true"></div>
-    <button id="nextBtn" type="button">Next painting &#8594;</button>
-    <button id="appraisalGalleryBtn" type="button">Gallery wall</button>
+    <div id="appraisalBody">
+      <div id="appraisalArt" aria-hidden="true"></div>
+      <div id="appraisalSide">
+        <p id="appraisalStats"></p>
+        <h3>Forged details exposed</h3>
+        <ul id="appraisalList"></ul>
+        <button id="nextBtn" type="button" class="primary">Next painting &#8594;</button>
+        <button id="appraisalGalleryBtn" type="button">Gallery wall</button>
+      </div>
+    </div>
   </section>
 </main>
 <script type="module" src="js/game.js"></script>

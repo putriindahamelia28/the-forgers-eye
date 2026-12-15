@@ -11,7 +11,20 @@ body {
 #instruction { margin: 2px 0 0; font-size: 18px; font-style: italic; color: #fff6df; }
 #counterBox { text-align: center; background: #171126; border: 2px solid #c9a24b; border-radius: 12px; padding: 4px 18px 6px; }
 #counter { display: block; font-size: 34px; font-weight: bold; color: #ffe9a8; line-height: 1.05; }
-#foundLabel { font-size: 13px; color: #d8c9a3; }
+#foundLabel { display: block; font-size: 13px; color: #d8c9a3; }
+#dots { display: block; font-size: 15px; letter-spacing: 3px; color: #ffd94d; line-height: 1.15; }
+#streakChip { display: inline-block; margin-left: 10px; font-size: 14px; font-weight: bold;
+  color: #2a1e05; background: linear-gradient(#ffd94d, #e8a83c); border-radius: 999px; padding: 2px 12px; }
+#toast { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 4;
+  font-size: 21px; font-weight: bold; color: #ffe9a8; background: rgba(23,17,38,.92);
+  border: 2px solid #c9a24b; border-radius: 999px; padding: 7px 22px; pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0,0,0,.5); white-space: nowrap; }
+#toast.show { animation: toastPop .32s ease-out; }
+@keyframes toastPop { 0% { transform: translateX(-50%) scale(.82); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+#toolbar button.primary, #appraisal button.primary {
+  background: linear-gradient(#ffd94d, #e8a83c); border-color: #7a5518;
+  box-shadow: 0 4px 14px rgba(232,168,60,.35); }
 #meterBox { min-width: 210px; }
 #meterBox label { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #e8d9b0; }
 #meterTrack { height: 16px; border: 2px solid #c9a24b; border-radius: 9px; background: #171126; overflow: hidden; margin: 3px 0; }
@@ -25,7 +38,7 @@ body {
   background: linear-gradient(145deg, #8a6420, #d9b45c 30%, #7a5518 55%, #e8c877 80%, #8a6420);
   box-shadow: 0 14px 34px rgba(0,0,0,.55), inset 0 0 0 3px #5e430f;
 }
-.frame canvas { display: block; width: min(560px, 44vw); height: auto; background: #222; cursor: crosshair; }
+.frame canvas { display: block; width: min(578px, 45vw); height: auto; background: #222; cursor: crosshair; }
 .frame figcaption { text-align: center; font-size: 15px; letter-spacing: 4px; color: #3a2a08; font-weight: bold; padding: 3px 0 2px; }
 canvas:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #b03a2e; }
 #toolbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
@@ -51,21 +64,29 @@ canvas:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-of
   border-radius: 6px; padding: 8px; cursor: pointer;
 }
 #appraisalArt canvas {
-  width: min(400px, 80vw); height: auto; border: 10px solid #c9a24b;
+  width: min(520px, 86vw); height: auto; border: 10px solid #c9a24b;
   border-radius: 6px; box-shadow: 0 14px 34px rgba(0,0,0,.55);
 }
 .galleryCard canvas { width: 100%; height: auto; display: block; }
 .galleryCard .gName { display: block; font-size: 13.5px; font-weight: bold; margin-top: 5px; line-height: 1.25; }
 .galleryCard .gStars { display: block; font-size: 19px; color: #ffd94d; letter-spacing: 3px; }
 .galleryCard.locked { opacity: .55; cursor: default; }
-#galleryModes { font-size: 18px; color: #ffe9a8; }
+#galleryProgress { font-size: 18px; color: #ffe9a8; margin: -6px 0 14px; }
+#galleryModes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0 12px; }
+#appraisalBody { display: flex; gap: 30px; justify-content: center; align-items: flex-start;
+  flex-wrap: wrap; margin-top: 10px; }
+#appraisalSide { text-align: left; max-width: 430px; }
+#appraisalSide h3 { color: #ffd98a; font-size: 20px; margin: 14px 0 6px; }
+#appraisalList { list-style: none; margin: 0 0 16px; padding: 0; font-size: 17.5px; line-height: 1.5; }
+#appraisalList li { color: #f3e9d2; }
 #verdict { letter-spacing: 1px; }
 #stars { font-size: 46px; color: #ffd94d; margin: 2px 0; text-shadow: 0 3px 0 #8a6420; }
-#appraisalStats { font-size: 21px; line-height: 1.55; }
+#appraisalStats { font-size: 20px; line-height: 1.55; margin: 4px 0 0; }
 #appraisal button { margin: 6px; font-size: 19px; }
 @media (prefers-reduced-motion: reduce) {
   #meter { transition: none; }
   #hintBtn.pulse { animation: none; }
+  #toast.show { animation: none; }
 }
 @media (max-width: 760px) {
   #panels { flex-direction: column; align-items: center; }

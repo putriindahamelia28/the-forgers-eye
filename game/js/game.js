@@ -1,7 +1,7 @@
 // The Forger's Eye — game state, marking, hint magnifier, zoom lens,
 // keyboard crosshair, gallery wall and appraisal verdict.
 import { buildScene, campaignLevel, timedLevel, zenLevel, dailyLevel, PANEL_W, PANEL_H } from './scene.js';
-import { chooseDifferences, suspectRenderInputs, diffAt } from './differences.js';
+import { chooseDifferences, suspectRenderInputs, diffAt, diffLabel } from './differences.js';
 import { renderPanel } from './paint.js';
 import { themeName } from './themes.js';
 import { dailySeed } from './rng.js';
@@ -15,6 +15,8 @@ const els = {
   paintingLabel: $('paintingLabel'), scoreLabel: $('scoreLabel'), timerLabel: $('timerLabel'),
   hintBtn: $('hintBtn'), zoomBtn: $('zoomBtn'), live: $('live'),
   gallery: $('gallery'), galleryGrid: $('galleryGrid'),
+  dots: $('dots'), streakChip: $('streakChip'), toast: $('toast'),
+  galleryProgress: $('galleryProgress'), appraisalList: $('appraisalList'),
   appraisal: $('appraisal'), verdict: $('verdict'), stars: $('stars'),
   appraisalStats: $('appraisalStats'), muteBtn: $('muteBtn'),
 };
@@ -31,6 +33,16 @@ const state = {
 };
 
 function announce(text) { els.live.textContent = text; }
+let toastTimer = 0;
+function showToast(text) {
+  els.toast.textContent = text;
+  els.toast.hidden = false;
+  els.toast.classList.remove('show');
+  void els.toast.offsetWidth; // restart the pop animation
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { els.toast.hidden = true; }, 2400);
+}
 function foundCount() { return state.diffs.filter((d) => d.found).length; }
 function leftCount() { return state.diffs.length - foundCount(); }
 function fmtTime(sec) { return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`; }
@@ -68,7 +80,10 @@ function updateHud() {
   els.timerLabel.textContent = state.spec.mode === 'timed'
     ? `Auction clock ${fmtTime(Math.max(0, state.timeLeft))}`
     : `Time ${fmtTime(state.elapsed)}`;
-  els.muteBtn.innerHTML = isMuted() ? '&#128263; Muted' : '&#128266; Sound';
+  els.dots.textContent = '●'.repeat(foundCount()) + '○'.repeat(left);
+  els.streakChip.hidden = state.streak < 2;
+  if (state.streak >= 2) els.streakChip.textContent = `Streak x${state.streak} · +${Math.min(50, (state.streak - 1) * 10)} bonus`;
+  els.muteBtn.textContent = isMuted() ? 'Sound off' : 'Sound on';
   els.muteBtn.setAttribute('aria-pressed', String(isMuted()));
 }
 
@@ -95,6 +110,8 @@ function drawPanel(canvas, art, side) {
       ctx.beginPath(); ctx.arc(d.x, d.y, 58, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(d.x, d.y, 66, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffd94d'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText('hint', d.x, d.y - 74);
     }
     ctx.restore();
   }
@@ -104,16 +121,18 @@ function drawPanel(canvas, art, side) {
     const mx = side === 'right' ? d.x2 : d.x;
     const my = side === 'right' ? d.y2 : d.y;
     const pop = reducedMotion ? 1 : Math.min(1, (now - (d.foundAt || 0)) / 260);
-    const r = Math.min(d.r + 7, 54) * (0.6 + 0.4 * pop);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
+    const r = Math.min(d.r + 4, 40) * (0.6 + 0.4 * pop);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 4;
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#1e8449'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    // small green check badge on the ring edge, never covering the detail
+    const bx = mx + r * 0.72, by = my - r * 0.72;
+    ctx.fillStyle = '#1e8449'; ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(mx - r * 0.42, my);
-    ctx.lineTo(mx - r * 0.12, my + r * 0.36);
-    ctx.lineTo(mx + r * 0.48, my - r * 0.4);
+    ctx.moveTo(bx - 5, by); ctx.lineTo(bx - 1.5, by + 4); ctx.lineTo(bx + 5.5, by - 4.5);
     ctx.stroke();
   }
   // fading wrong-mark crosses
@@ -153,8 +172,11 @@ function drawPanel(canvas, art, side) {
     ctx.beginPath(); ctx.arc(focus.x, focus.y, R, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(focus.x, focus.y, R + 4, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#2a1e05'; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText('2x', focus.x, focus.y - R - 10);
+    // labelled brass chip so the lens reads as a feature, not a blob
+    ctx.fillStyle = '#c9a24b';
+    ctx.beginPath(); ctx.roundRect(focus.x - 52, focus.y - R - 30, 104, 24, 12); ctx.fill();
+    ctx.fillStyle = '#2a1e05'; ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('2x magnifier', focus.x, focus.y - R - 14);
   }
 }
 function line2(ctx, x1, y1, x2, y2) {
@@ -196,7 +218,8 @@ function markAt(x, y, side) {
     state.score += 100 + Math.min(50, (state.streak - 1) * 10);
     if (state.spec.mode === 'timed') state.timeLeft += 5;
     playFound(state.streak);
-    announce(`Found. ${leftCount()} left.`);
+    showToast(`${diffLabel(diff)}! +${100 + Math.min(50, (state.streak - 1) * 10)}`);
+    announce(`Found: ${diffLabel(diff)}. ${leftCount()} left.`);
     updateHud(); drawPanels(); animateEffects();
     if (leftCount() === 0) finishLevel(true);
     return true;
@@ -266,6 +289,8 @@ function finishLevel(won) {
     `Found ${foundCount()} of ${state.diffs.length} forged details · Score ${state.score}<br>` +
     `Time ${fmtTime(state.elapsed)} · Wrong marks ${state.wrong} · Hints ${state.hints}` +
     (state.spec.mode === 'daily' && save.dailyBest !== null ? `<br>Daily best ${fmtTime(save.dailyBest)}` : '');
+  els.appraisalList.innerHTML = state.diffs
+    .map((d) => `<li>${d.found ? '✓' : '✗'} ${diffLabel(d)}</li>`).join('');
   const artBox = $('appraisalArt');
   artBox.innerHTML = '';
   const framed = document.createElement('canvas');
@@ -274,10 +299,10 @@ function finishLevel(won) {
   fctx.drawImage(state.rightArt, 0, 0);
   for (const d of state.diffs) {
     if (!d.found) continue;
-    fctx.strokeStyle = '#fff'; fctx.lineWidth = 6;
-    fctx.beginPath(); fctx.arc(d.x2, d.y2, Math.min(d.r + 6, 50), 0, Math.PI * 2); fctx.stroke();
-    fctx.strokeStyle = '#c0392b'; fctx.lineWidth = 3.4;
-    fctx.beginPath(); fctx.arc(d.x2, d.y2, Math.min(d.r + 6, 50), 0, Math.PI * 2); fctx.stroke();
+    fctx.strokeStyle = '#fff'; fctx.lineWidth = 5;
+    fctx.beginPath(); fctx.arc(d.x2, d.y2, Math.min(d.r + 4, 38), 0, Math.PI * 2); fctx.stroke();
+    fctx.strokeStyle = '#c0392b'; fctx.lineWidth = 3;
+    fctx.beginPath(); fctx.arc(d.x2, d.y2, Math.min(d.r + 4, 38), 0, Math.PI * 2); fctx.stroke();
   }
   artBox.appendChild(framed);
   els.appraisal.hidden = false;
@@ -288,6 +313,10 @@ function finishLevel(won) {
 
 // ---- gallery wall with framed thumbnails and stars ----
 function openGallery() {
+  const exposed = Object.keys(save.stars).length;
+  const starTotal = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  els.galleryProgress.textContent =
+    `${exposed} of 12 forgeries exposed · ${starTotal} of 36 stars · next painting unlocked as you go`;
   els.galleryGrid.innerHTML = '';
   for (let n = 1; n <= 12; n++) {
     const spec = campaignLevel(n);
@@ -379,6 +408,16 @@ els.muteBtn.addEventListener('click', () => {
   storeSave(save);
   updateHud();
 });
+document.querySelectorAll('#galleryModes button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    playClick();
+    const mode = btn.dataset.mode;
+    if (mode === 'timed') startLevel(timedLevel((Date.now() / 1000 | 0) % 100000));
+    else if (mode === 'zen') startLevel(zenLevel((Date.now() / 977 | 0) % 100000));
+    else if (mode === 'daily') startLevel(dailyLevel(dailySeed()));
+    else startLevel(campaignLevel(Math.min(12, save.unlocked)));
+  });
+});
 $('nextBtn').addEventListener('click', () => {
   const next = state.spec.mode === 'campaign' ? Math.min(12, state.spec.level + 1) : 1;
   startLevel(campaignLevel(next));
@@ -418,5 +457,6 @@ window.__forger = {
   startCampaign: (n) => startLevel(campaignLevel(n)),
   startDaily: () => startLevel(dailyLevel(dailySeed())),
   setCursor: (x, y) => { state.cursor = { x, y }; state.crosshair.on = false; drawPanels(); },
+  setElapsed: (sec) => { state.elapsed = sec; updateHud(); },
   crosshairTo: (x, y) => { state.crosshair = { x, y, on: true }; drawPanels(); },
 };
